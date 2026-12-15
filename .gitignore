@@ -1,0 +1,8 @@
+web/node_modules/
+web/dist/
+app/build/
+app/src/main/assets/game/
+.gradle/
+build/
+local.properties
+*.apk

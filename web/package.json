@@ -1,0 +1,15 @@
+{
+  "name": "overpass-3d",
+  "version": "1.0.0",
+  "description": "Overpass 3D racing game for Android TV",
+  "scripts": {
+    "build": "./build.sh"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.160.0"
+  },
+  "private": true
+}

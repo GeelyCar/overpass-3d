@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Overpass 3D</title>
+<style>
+*{box-sizing:border-box}
+html{font-size:min(1.75vw,3.15vh)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1526;color:#fff;font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;-webkit-user-select:none;user-select:none;cursor:default}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+/* menus */
+#menu{position:absolute;left:0;top:0;bottom:0;width:29rem;padding:1.4rem;display:flex;flex-direction:column;justify-content:center}
+.panel{background:rgba(10,77,162,.94);border:.18rem solid #fff;border-radius:.9rem;box-shadow:0 0 0 .3rem rgba(10,77,162,.94),0 .8rem 2rem rgba(0,0,0,.4)}
+#mpanel{padding:1rem .9rem .9rem;max-height:100%;overflow:hidden}
+h1{font-style:italic;font-weight:900;font-size:2.8rem;line-height:1;margin:0 .4rem .25rem;letter-spacing:.02em}
+h1 small{font-size:1.3rem;color:#ffd400;margin-left:.3rem}
+#sub{margin:0 .4rem .5rem;font-size:1.05rem;color:#d9e7fb;min-height:2.6em;line-height:1.3}
+#rows{max-height:calc(100vh - 13rem);overflow:hidden}
+.r{display:flex;align-items:center;min-height:2.45rem;padding:.15rem .5rem;border-radius:.45rem;font-size:1.25rem}
+.r b{flex:1;font-weight:700}
+.r.on{background:#ffd400;color:#10141c}
+.r .v{min-width:9.5rem;text-align:center;white-space:nowrap}
+.r .ar{width:1.6rem;text-align:center;font-weight:900;opacity:.8}
+.r i{display:inline-block;width:1.2rem;height:1.2rem;border-radius:50%;border:.12rem solid #fff;vertical-align:-.15rem;margin-right:.4rem}
+.r.on i{border-color:#10141c}
+.r.go b{font-style:italic;font-weight:900;font-size:1.6rem}
+.r.dim{opacity:.55}
+#side{position:absolute;right:1.6rem;top:1.4rem;width:17rem;padding:.8rem 1rem}
+#side h2{font-style:italic;font-weight:900;font-size:1.7rem;margin:0 0 .2rem}
+#side p{margin:.1rem 0 .5rem;font-size:1rem;color:#d9e7fb}
+.st{display:flex;align-items:center;margin:.35rem 0;font-size:1rem}
+.st span{width:6.5rem}.st div{flex:1;height:.6rem;background:#06346f;border-radius:.2rem;overflow:hidden}
+.st em{display:block;height:100%;background:#ffd400}
+#money{position:absolute;right:1.6rem;bottom:2.6rem;font-size:1.3rem;font-weight:700;text-shadow:0 .1rem .3rem #000}
+#hint{position:absolute;right:1.6rem;bottom:1rem;font-size:1rem;color:#e9f1ff;text-shadow:0 .1rem .3rem #000;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:1.15rem}td{padding:.2rem .3rem;border-bottom:.06rem solid #4a7fc4}td:last-child{text-align:right}
+tr.me td{color:#ffd400;font-weight:700}
+.help{font-size:1.05rem;line-height:1.45;margin:0 .4rem}
+.help b{color:#ffd400}
+/* hud */
+#hud{position:absolute;inset:0;pointer-events:none;font-weight:700;text-shadow:0 .1rem .35rem rgba(0,0,0,.75)}
+#hpos{position:absolute;left:1.4rem;top:1rem;font-style:italic;font-weight:900;font-size:3.4rem;line-height:1}
+#hpos small{font-size:1.6rem}
+#hlap{position:absolute;left:1.5rem;top:4.6rem;font-size:1.3rem;line-height:1.35}
+#hspd{position:absolute;right:1.6rem;bottom:1.2rem;text-align:right}
+#hspd .n{font-style:italic;font-weight:900;font-size:4.6rem;line-height:.9}
+#hspd .u{font-size:1.2rem}
+#hnos{width:15rem;height:.75rem;background:rgba(0,0,0,.45);border:.1rem solid #fff;border-radius:.4rem;overflow:hidden;margin-top:.4rem;margin-left:auto}
+#hnos em{display:block;height:100%;background:linear-gradient(90deg,#1e6bff,#4fc3ff)}
+#hheat{position:absolute;left:50%;top:1rem;transform:translateX(-50%);width:20rem;text-align:center;font-size:1.1rem}
+#hheat div{height:.75rem;background:rgba(0,0,0,.45);border:.1rem solid #fff;border-radius:.4rem;overflow:hidden;margin-top:.2rem}
+#hheat em{display:block;height:100%;background:linear-gradient(90deg,#2060ff,#ff2020)}
+#hmsg{position:absolute;left:0;right:0;top:34%;text-align:center;font-style:italic;font-weight:900;font-size:5rem;line-height:1}
+#hmsg small{display:block;font-size:1.6rem;margin-top:.4rem}
+#hnote{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:1.6rem;color:#ffd400}
+#mini{position:absolute;right:1.4rem;top:1rem;width:11rem;height:11rem}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1526;font-style:italic;font-weight:900;font-size:2.4rem}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="hud" class="hide">
+  <div id="hpos"></div><div id="hlap"></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="hheat" class="hide">HEAT<div><em></em></div></div>
+  <div id="hnote"></div><div id="hmsg"></div>
+  <div id="hspd"><div class="n">0</div><div class="u">km/h</div><div id="hnos"><em></em></div></div>
+</div>
+<div id="menu"><div id="mpanel" class="panel"><h1 id="ttl">Overpass</h1><div id="sub"></div><div id="rows"></div></div></div>
+<div id="side" class="panel hide"></div>
+<div id="money"></div><div id="hint"></div>
+<div id="load">Loading…</div>
+<script src="game.js"></script>
+</body></html>
